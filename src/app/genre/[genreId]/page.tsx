@@ -27,6 +27,9 @@ export async function generateMetadata({
 
 const MovieFoundByGenre = async ({ params }: MovieFoundByGenreProps) => {
   const { genreId } = await params;
+  const { genres } = await getMovieGenres()
+
+  const currentGenre = genres.find((g: Genre) => g.id === Number(genreId));
 
   const { results: movies } = await getMovieByGenre(genreId);
 
@@ -35,7 +38,7 @@ const MovieFoundByGenre = async ({ params }: MovieFoundByGenreProps) => {
       <h1 className="text-center text-4xl lg:text-5xl font-semibold tracking-[3px] mb-10">
         Genre <span className=" text-primary">results </span>
         <span className="lg:hidden">
-          for <span className="text-primary"> NaN</span>
+          for <span className="text-primary"> {currentGenre.name}</span>
         </span>
       </h1>
       <div className="flex flex-wrap gap-8 justify-center">
