@@ -36,7 +36,7 @@ export default function RootLayout({
           <Sidebar />
           <div className="w-full overflow-x-auto">
             <div className="sm:h-screen overflow-auto">
-              <div className="w-full flex justify-center mx-auto overflow-auto md:h-[calc(100vh-30px)] overflow-y-auto relative">
+              <div className="w-full flex justify-center mx-auto overflow-auto md:h-[calc(100vh-30px)] overflow-y-auto relative pt-20 xl:pt-0">
                 <div className="w-full md:max-w-7xl mt-10">{children}</div>
               </div>
             </div>

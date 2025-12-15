@@ -1,6 +1,7 @@
 import { Container } from "@/components/Container";
 import { MovieDetails } from "@/types/movies";
 import Link from "next/link";
+import { BiSolidImageAlt } from "react-icons/bi";
 import { BsFillStarFill } from "react-icons/bs";
 
 interface MovieContentProps {
@@ -11,11 +12,16 @@ export const MovieContent = ({ movie }: MovieContentProps) => {
   return (
     <Container className="flex flex-col items-center justify-center gap-10 mb-20">
       <div className="flex flex-col lg:flex-row gap-12 items-center">
-        <img
-          src={"https://www.themoviedb.org/t/p/w300" + movie.poster_path}
-          alt={movie.title}
-          className="rounded-3xl border"
-        />
+        {movie.poster_path ? (
+          <img
+            src={`https://www.themoviedb.org/t/p/w300${movie.poster_path}`}
+            alt={movie.title}
+          />
+        ) : (
+          <div className="flex items-center justify-center w-[300px] h-100 bg-primary rounded-lg">
+            <BiSolidImageAlt size={50} />
+          </div>
+        )}
         <div className="flex flex-col gap-5 items-center justify-center text-center xl:justify-baseline xl:text-left xl:items-baseline">
           <h1 className="text-4xl font-bold">{movie.title}</h1>
           <div className="flex gap-5 text-[#ccc]">

@@ -21,7 +21,7 @@ export const MovieCard = ({ movie }: MovieCardProps) => {
           />
         ) : (
           <div className="flex justify-center items-center w-full h-100 bg-primary rounded-lg">
-            <BiSolidImageAlt size={100} />
+            <BiSolidImageAlt size={300} />
           </div>
         )}
 

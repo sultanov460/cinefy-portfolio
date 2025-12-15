@@ -41,13 +41,19 @@ const ActorList = ({ cast }: ActorListProps) => {
           </Link>
         ))}
       </Container>
-      <div className="flex justify-center my-10">
-        {showMore < cast.length ? (
-          <Button onClick={() => setShowMore(showMore + 6)}>Show More</Button>
-        ) : (
-          <Button onClick={() => setShowMore(12)}>Show Less</Button>
-        )}
-      </div>
+      {cast.length === 0 ? (
+        <div className="text-center font-medium text-[#ccc] text-xl">
+          No cast information provided
+        </div>
+      ) : (
+        <div className="flex justify-center my-10">
+          {showMore < cast.length ? (
+            <Button onClick={() => setShowMore(showMore + 6)}>Show More</Button>
+          ) : (
+            <Button onClick={() => setShowMore(12)}>Show Less</Button>
+          )}
+        </div>
+      )}
     </div>
   );
 };
