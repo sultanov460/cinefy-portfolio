@@ -16,7 +16,7 @@ export const ActorDetails = ({ actor }: ActorDetailsProps) => {
           <img
             src={"https://www.themoviedb.org/t/p/w300" + actor.profile_path}
             alt={actor.name}
-            className="rounded-3xl border w-75"
+            className="rounded-3xl border w-75 mx-auto"
           />
         ) : (
           <div className="flex justify-center items-center w-75 mx-auto h-100 bg-primary rounded-lg">
