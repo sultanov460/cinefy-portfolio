@@ -35,8 +35,10 @@ export const ActorDetails = ({ actor }: ActorDetailsProps) => {
           <div className="flex flex-col gap-2.5">
             <p className="text-[#ccc]">Date of birth:</p>
             <p className="font-semibold text-xl">
-              {actor.birthday ?? "Unknown"}
-              {actor.birthday && !actor.deathday && getAge(actor.birthday)}
+              {actor.birthday ?? "Unknown"}{" "}
+              {actor.birthday &&
+                !actor.deathday &&
+                `(${getAge(actor.birthday)})`}
             </p>
           </div>
           {actor.deathday && (
