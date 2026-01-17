@@ -18,6 +18,12 @@ export async function generateMetadata({
     (genre: Genre) => genre.id === Number(genreId)
   );
 
+  if(!currentGenre) {
+    return {
+      title: "Genre not found"
+    }
+  }
+
   return {
     title: currentGenre.name,
     description:
