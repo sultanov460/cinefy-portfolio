@@ -5,9 +5,13 @@ import {
 } from "@/utils/movies";
 import { notFound } from "next/navigation";
 import { MovieContent } from "../widgets/MovieContent";
-import ActorList from "../widgets/ActorList";
+import ActorList from "@/widgets/ActorList";
 import SimilarMovies from "../widgets/SimilarMovies";
-import { Trailer } from "../widgets/Trailer";
+import { Trailer } from "@/widgets/Trailer";
+
+interface MovieDetailsProps {
+  params: Promise<{ movieId: string }>;
+}
 
 export async function generateMetadata({ params }: MovieDetailsProps) {
   const { movieId } = await params;
@@ -17,10 +21,6 @@ export async function generateMetadata({ params }: MovieDetailsProps) {
     title: movie.title,
     description: movie.overview,
   };
-}
-
-interface MovieDetailsProps {
-  params: Promise<{ movieId: string }>;
 }
 
 const MovieDetails = async ({ params }: MovieDetailsProps) => {
