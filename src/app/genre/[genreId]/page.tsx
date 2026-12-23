@@ -1,59 +1,35 @@
-import { getMovieByGenre, getMovieGenres } from "@/utils/movies";
-import { Movie } from "@/types/movies";
-import { MovieCard } from "@/widgets/MovieCard";
-import { Genre } from "@/types/types";
-import { Metadata } from "next";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { Browse, type BrowseParams } from "@/components/Browse";
+import { getGenres } from "@/lib/tmdb";
 
-interface MovieFoundByGenreProps {
+interface Props {
   params: Promise<{ genreId: string }>;
+  searchParams: BrowseParams;
 }
 
-export async function generateMetadata({
-  params,
-}: MovieFoundByGenreProps): Promise<Metadata> {
-  const { genreId } = await params;
-  const { genres } = await getMovieGenres();
+const findGenre = async (id: string) =>
+  (await getGenres()).find((g) => String(g.id) === id);
 
-  const currentGenre = genres.find(
-    (genre: Genre) => genre.id === Number(genreId)
-  );
-
-  if(!currentGenre) {
-    return {
-      title: "Genre not found"
-    }
-  }
-
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const genre = await findGenre((await params).genreId);
+  if (!genre) return { title: "Genre not found" };
   return {
-    title: currentGenre.name,
-    description:
-      "Step into the future with Cinefy’s Science Fiction collection — where imagination knows no bounds. From intergalactic adventures and futuristic dystopias to mind-bending explorations of technology and time, these films push the limits of what’s possible. Discover iconic classics that shaped the genre alongside groundbreaking new releases that challenge reality itself. Whether you’re fascinated by alien worlds, artificial intelligence, or the mysteries of space, our Sci-Fi selection will transport you far beyond the ordinary.",
+    title: `${genre.name} films`,
+    description: `Popular, top rated and new ${genre.name.toLowerCase()} films.`,
   };
 }
 
-const MovieFoundByGenre = async ({ params }: MovieFoundByGenreProps) => {
-  const { genreId } = await params;
-  const { genres } = await getMovieGenres()
-
-  const currentGenre = genres.find((g: Genre) => g.id === Number(genreId));
-
-  const { results: movies } = await getMovieByGenre(genreId);
-
+export default async function GenrePage({ params, searchParams }: Props) {
+  const genre = await findGenre((await params).genreId);
+  if (!genre) notFound();
   return (
-    <div>
-      <h1 className="text-center text-4xl lg:text-5xl font-semibold tracking-[3px] mb-10">
-        Genre <span className=" text-primary">results </span>
-        <span className="lg:hidden">
-          for <span className="text-primary"> {currentGenre.name}</span>
-        </span>
-      </h1>
-      <div className="flex flex-wrap gap-8 justify-center">
-        {movies.map((movie: Movie) => (
-          <MovieCard key={movie.id} movie={movie} />
-        ))}
-      </div>
-    </div>
+    <Browse
+      heading={genre.name}
+      kind="movie"
+      genre={String(genre.id)}
+      basePath={`/genre/${genre.id}`}
+      searchParams={searchParams}
+    />
   );
-};
-
-export default MovieFoundByGenre;
+}

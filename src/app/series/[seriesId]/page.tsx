@@ -1,40 +1,32 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { SeriesContent } from "../widgets/SeriesContent";
-import {
-  getSeriesDetails,
-  getSeriesVideo,
-  getSimilarSeries,
-} from "@/utils/series";
-import ActorList from "@/app/movies/widgets/ActorList";
-import SimilarSeries from "../widgets/SimilarSeries";
-import {Trailer} from "@/app/movies/widgets/Trailer";
+import { TitlePage } from "@/components/TitlePage";
+import { img } from "@/lib/format";
+import { getTitle } from "@/lib/tmdb";
 
-interface SeriesDetailsProps {
+interface Props {
   params: Promise<{ seriesId: string }>;
 }
-const SeriesDetails = async ({ params }: SeriesDetailsProps) => {
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { seriesId } = await params;
+  const title = await getTitle("tv", seriesId);
+  if (!title) return { title: "Not found" };
+  return {
+    title: title.title,
+    description: title.overview,
+    alternates: { canonical: `/series/${seriesId}` },
+    openGraph: {
+      title: title.title,
+      description: title.overview,
+      images: title.backdrop ? [img(title.backdrop, "w1280")] : [],
+    },
+  };
+}
 
-  const series = await getSeriesDetails(seriesId);
-  const video = await getSeriesVideo(seriesId);
-
-  if (!series) {
-    return notFound();
-  }
-
-  const { cast } = series.credits;
-
-  const { results: similarSeries } = await getSimilarSeries(seriesId);
-
-
-  return (
-    <>
-      <SeriesContent series={series} />
-      <ActorList cast={cast} />
-      <Trailer results={video.results} />
-      <SimilarSeries similarSeries={similarSeries} />
-    </>
-  );
-};
-
-export default SeriesDetails;
+export default async function Page({ params }: Props) {
+  const { seriesId } = await params;
+  const title = await getTitle("tv", seriesId);
+  if (!title) notFound();
+  return <TitlePage title={title} />;
+}

@@ -1,12 +1,12 @@
-import React from "react";
-import { ScaleLoader } from "react-spinners";
-
-const Loading = () => {
+export default function Loading() {
   return (
-    <div className="fixed inset-0 bg-black/70 flex items-center justify-center">
-      <ScaleLoader color="#f6be00" height={50} width={5} />
+    <div className="gutter min-h-svh pt-40" role="status" aria-label="Loading">
+      <div className="h-24 w-2/3 max-w-xl animate-pulse rounded-lg bg-panel" />
+      <div className="mt-12 grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-5">
+        {Array.from({ length: 10 }, (_, i) => (
+          <div key={i} className="aspect-2/3 animate-pulse rounded-lg bg-panel" />
+        ))}
+      </div>
     </div>
   );
-};
-
-export default Loading;
+}

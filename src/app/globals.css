@@ -2,21 +2,204 @@
 
 @theme {
   --color-primary: #f6be00;
-  --color-body: rgb(16, 16, 16);
+  --color-body: #0f0e13;
+  --color-panel: #1a1921;
+  --color-line: #3b3947;
+  --color-mute: #a9a6b5;
+  --font-sans: "Sofia Sans Variable", system-ui, sans-serif;
+  --font-display: "Sofia Sans Extra Condensed Variable", "Arial Narrow", sans-serif;
+  --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+:root {
+  color-scheme: dark;
+  --gutter: clamp(1.25rem, 4vw, 4rem);
+}
+
+html {
+  scrollbar-color: var(--color-line) var(--color-body);
 }
 
 body {
-  @apply bg-body text-white;
+  @apply bg-body font-sans text-[17px] leading-relaxed text-white;
 }
 
-.titleLine::after {
-  content: '';
-  width: 150px;
-  height: 2px;
-  background: #f6be00;
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
+::selection {
+  background: var(--color-primary);
+  color: #000;
+}
 
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+button {
+  cursor: pointer;
+}
+
+@utility gutter {
+  padding-inline: var(--gutter);
+}
+
+@utility display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 0.92;
+  text-wrap: balance;
+}
+
+@utility no-bar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 3rem;
+  padding-inline: 1.4rem;
+  border-radius: 0.5rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transition:
+    background-color 0.25s,
+    color 0.25s,
+    transform 0.25s var(--ease-out-soft);
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+@utility btn-main {
+  background: var(--color-primary);
+  color: #14110a;
+  &:hover {
+    background: #ffd44a;
+  }
+}
+
+@utility btn-ghost {
+  background: rgb(255 255 255 / 0.12);
+  &:hover {
+    background: rgb(255 255 255 / 0.22);
+  }
+}
+
+/* Hero slideshow */
+@keyframes drift {
+  from {
+    transform: scale(1.02);
+  }
+  to {
+    transform: scale(1.12) translate3d(-1.2%, -1%, 0);
+  }
+}
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+@keyframes unmask {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 -5% 0 0);
+  }
+}
+.drift {
+  animation: drift 12s linear both;
+}
+.hero-progress {
+  transform-origin: left;
+  animation: fill 8s linear both;
+}
+.is-paused .hero-progress,
+.is-paused .drift {
+  animation-play-state: paused;
+}
+.rise {
+  animation: rise 0.8s var(--ease-out-soft) both;
+  animation-delay: calc(var(--i, 0) * 80ms);
+}
+.unmask {
+  animation: unmask 0.9s var(--ease-out-soft) both;
+}
+
+/* Sections settle into place while scrolling. No JS: browsers without
+   scroll timelines simply show the content. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+    @keyframes sink {
+      to {
+        transform: translateY(18%) scale(1.06);
+      }
+    }
+    .sink {
+      animation: sink linear both;
+      animation-timeline: scroll();
+      animation-range: 0 80vh;
+    }
+    @keyframes header-solid {
+      to {
+        background-color: rgb(15 14 19 / 0.98);
+      }
+    }
+    .site-header {
+      animation: header-solid linear both;
+      animation-timeline: scroll();
+      animation-range: 0 160px;
+    }
+  }
+}
+@supports not (animation-timeline: view()) {
+  .site-header {
+    background: rgb(15 14 19 / 0.98);
+  }
+}
+
+/* Film strip */
+.perforated {
+  height: 12px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--color-body) 0 14px,
+    transparent 14px 30px
+  );
+}
+
+dialog {
+  margin: auto;
+}
+dialog::backdrop {
+  background: rgb(5 5 8 / 0.88);
+}
+dialog[open] {
+  animation: rise 0.45s var(--ease-out-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

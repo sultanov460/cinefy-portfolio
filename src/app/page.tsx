@@ -1,52 +1,60 @@
-import { generateMeta } from "@/utils/generateMeta";
-import { getTrendingMovies, getUpcomingMovies } from "@/utils/movies";
-import { getTrendingSeries } from "@/utils/series";
-import Hero from "@/widgets/Hero";
-import { MovieSection } from "@/widgets/MovieSection";
-import { Metadata } from "next";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { FilmReel } from "@/components/FilmReel";
+import { Hero } from "@/components/Hero";
+import { Rail } from "@/components/Rail";
+import { TitleCard } from "@/components/TitleCard";
+import { TopTen } from "@/components/TopTen";
+import { getTrending, getUpcoming } from "@/lib/tmdb";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL;
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
-  const metaObj = {
-    name: "Cinefy",
-    description: "Cinefy description",
-    url: baseUrl,
-    image:
-      "https://static0.colliderimages.com/wordpress/wp-content/uploads/2025/08/breaking-bad-walter-white-2008-2013.jpg?w=1600&h=900&fit=crop",
-    imageAltText: "Cinefy Home Page",
-  };
-
-  return generateMeta(metaObj);
-}
-
-const Home = async () => {
-  const trendingMoviesData = getTrendingMovies();
-  const trendingSeriesData = getTrendingSeries();
-  const upcomingMoviesData = getUpcomingMovies();
-
-  const [trendingMovies, trendingSeries, upcomingMovies] = await Promise.all([
-    trendingMoviesData,
-    trendingSeriesData,
-    upcomingMoviesData,
+export default async function Home() {
+  const [films, series, upcoming] = await Promise.all([
+    getTrending("movie"),
+    getTrending("tv"),
+    getUpcoming(),
   ]);
 
-  // TODO:
-  // 1:Create a mobile version for the whole website (Dz)
-  // 3:Fix the bug in slide
-  // 4: Create a function for multi searching in API (exlude actors)
-  // 5: Fetch the results from the 4 task in /search/[slug] and display
+  // Alternate films and series so the slideshow and the reel show both.
+  const mixed = films.flatMap((f, i) => (series[i] ? [f, series[i]] : [f]));
+  const slides = mixed.filter((t) => t.backdrop && t.overview).slice(0, 6);
+  const reel = mixed.filter((t) => t.poster).slice(0, 16);
 
-  // 4 and 5 tasks should be inside of one branch (one PR)
+  if (!films.length && !series.length)
+    return (
+      <div className="gutter pt-48">
+        <h1 className="display text-6xl">The catalog isn&apos;t responding</h1>
+        <p className="mt-4 text-lg text-mute">Reload the page in a minute.</p>
+      </div>
+    );
+
+  const all = (href: string, label: string) => (
+    <Link
+      href={href}
+      className="flex min-h-11 items-center px-3 font-bold whitespace-nowrap text-primary underline-offset-4 hover:underline"
+    >
+      {label}
+    </Link>
+  );
 
   return (
     <>
-      <Hero />
-      <MovieSection movies={trendingMovies.results} title={"Trending movies"} />
-      <MovieSection movies={trendingSeries.results} title={"Trending series"} />
-      <MovieSection movies={upcomingMovies.results} title={"Upcoming movies"} />
+      <Hero titles={slides} />
+      <TopTen titles={films} />
+      <Rail heading="Trending series" action={all("/series", "All series")}>
+        {series.map((t) => (
+          <TitleCard key={t.id} title={t} />
+        ))}
+      </Rail>
+      {reel.length > 5 && <FilmReel titles={reel} />}
+      {upcoming.length > 0 && (
+        <Rail heading="Coming to cinemas" action={all("/movies", "All films")}>
+          {upcoming.map((t) => (
+            <TitleCard key={t.id} title={t} releaseDate />
+          ))}
+        </Rail>
+      )}
     </>
   );
-};
-
-export default Home;
+}

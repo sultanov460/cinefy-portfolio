@@ -1,47 +1,44 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import "@fontsource-variable/sofia-sans";
+import "@fontsource-variable/sofia-sans-extra-condensed";
 import "./globals.css";
-import Sidebar from "../widgets/Sidebar";
+import { Footer } from "@/components/Footer";
+import { Header } from "@/components/Header";
+import { getGenres } from "@/lib/tmdb";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+const description =
+  "Find something to watch: trending films and series, trailers, cast, and a watchlist that stays on your device.";
 
 export const metadata: Metadata = {
-  title: {
-    default: "Cinefy",
-    template: "%s | Cinefy",
-  },
-  description:
-    "Cinefy is your ultimate destination for cinematic entertainment. Stream the latest blockbusters, timeless classics, and hidden gems from around the world — all in one place. With personalized recommendations, high-definition playback, and exclusive content, Cinefy brings the magic of the movies straight to your screen. Watch anywhere, anytime, and experience film like never before.",
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_BASE_URL || "https://cinefy-portfolio.vercel.app",
+  ),
+  title: { default: "Cinefy: find something to watch", template: "%s | Cinefy" },
+  description,
+  openGraph: { siteName: "Cinefy", type: "website", description },
+  twitter: { card: "summary_large_image" },
 };
 
-export default function RootLayout({
+export const viewport: Viewport = { themeColor: "#0f0e13" };
+
+export default async function RootLayout({
   children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+}: Readonly<{ children: React.ReactNode }>) {
+  const genres = await getGenres();
   return (
     <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
-        <div className="flex flex-col md:flex-row ">
-          <Sidebar />
-          <div className="w-full overflow-x-auto">
-            <div className="sm:h-screen overflow-auto">
-              <div className="w-full flex justify-center mx-auto overflow-auto md:h-[calc(100vh-30px)] overflow-y-auto relative pt-15">
-                <div className="w-full md:max-w-7xl mt-10">{children}</div>
-              </div>
-            </div>
-          </div>
-        </div>
+      <body className="flex min-h-svh flex-col antialiased">
+        <a
+          href="#content"
+          className="btn btn-main fixed top-3 left-3 z-50 -translate-y-24 focus:translate-y-0"
+        >
+          Skip to content
+        </a>
+        <Header genres={genres} />
+        <main id="content" className="grow overflow-x-clip">
+          {children}
+        </main>
+        <Footer />
       </body>
     </html>
   );

@@ -1,49 +1,32 @@
-import {
-  getMovieDetails,
-  getMovieVideo,
-  getSimilarMovies,
-} from "@/utils/movies";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { MovieContent } from "../widgets/MovieContent";
-import ActorList from "../widgets/ActorList";
-import SimilarMovies from "../widgets/SimilarMovies";
-import { Trailer } from "../widgets/Trailer";
+import { TitlePage } from "@/components/TitlePage";
+import { img } from "@/lib/format";
+import { getTitle } from "@/lib/tmdb";
 
-export async function generateMetadata({ params }: MovieDetailsProps) {
-  const { movieId } = await params;
-  const movie = await getMovieDetails(movieId);
-
-  return {
-    title: movie.title,
-    description: movie.overview,
-  };
-}
-
-interface MovieDetailsProps {
+interface Props {
   params: Promise<{ movieId: string }>;
 }
 
-const MovieDetails = async ({ params }: MovieDetailsProps) => {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { movieId } = await params;
-  const movie = await getMovieDetails(movieId);
-  const video = await getMovieVideo(movieId);
+  const title = await getTitle("movie", movieId);
+  if (!title) return { title: "Not found" };
+  return {
+    title: title.title,
+    description: title.overview,
+    alternates: { canonical: `/movies/${movieId}` },
+    openGraph: {
+      title: title.title,
+      description: title.overview,
+      images: title.backdrop ? [img(title.backdrop, "w1280")] : [],
+    },
+  };
+}
 
-  if (!movie) {
-    return notFound();
-  }
-
-  const { cast } = movie.credits;
-
-  const { results: similarMovies } = await getSimilarMovies(movie.id);
-
-  return (
-    <>
-      <MovieContent movie={movie} />
-      <ActorList cast={cast} />
-      <Trailer {...video} />
-      <SimilarMovies similarMovies={similarMovies} />
-    </>
-  );
-};
-
-export default MovieDetails;
+export default async function Page({ params }: Props) {
+  const { movieId } = await params;
+  const title = await getTitle("movie", movieId);
+  if (!title) notFound();
+  return <TitlePage title={title} />;
+}
