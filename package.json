@@ -9,15 +9,12 @@
     "lint": "eslint"
   },
   "dependencies": {
-    "axios": "^1.13.0",
-    "clsx": "^2.1.1",
-    "keen-slider": "^6.8.6",
+    "@fontsource-variable/sofia-sans": "^5.3.1",
+    "@fontsource-variable/sofia-sans-extra-condensed": "^5.3.1",
     "next": "^16.0.10",
     "react": "19.2.0",
     "react-dom": "19.2.0",
-    "react-icons": "^5.5.0",
-    "react-player": "^3.3.3",
-    "react-spinners": "^0.17.0"
+    "react-icons": "^5.5.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",

@@ -1,14 +1,17 @@
-const NotFound = () => {
+import Link from "next/link";
+
+export default function NotFound() {
   return (
-    <div className="flex flex-col gap-2 text-center justify-center h-full items-center">
-      <h1 className="relative font-extrabold text-7xl pb-3 md:text-9xl text-primary tracking-[5px] titleLine">
-        404
+    <div className="gutter pt-36 pb-10 md:pt-44">
+      <h1 className="display unmask text-[clamp(4rem,13vw,12rem)]">
+        This scene was cut
       </h1>
-      <p className="font-medium text-sm md:text-3xl tracking-[3px] uppercase">
-        Page not found.
+      <p className="mt-5 max-w-[45ch] text-xl text-mute">
+        The page doesn&apos;t exist, or the title was removed from the catalog.
       </p>
+      <Link href="/" className="btn btn-main mt-8">
+        Back to the home page
+      </Link>
     </div>
   );
-};
-
-export default NotFound;
+}

@@ -1,49 +1,48 @@
-import { Movie } from "@/types/movies";
-import { Series } from "@/types/series";
-import { multiSearch } from "@/utils/multi-search";
-import { MovieCard } from "@/widgets/MovieCard";
-import { SeriesCard } from "@/widgets/SeriesCard";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { TitleGrid } from "@/components/TitleCard";
+import { search } from "@/lib/tmdb";
 
-interface SearchPageProps {
-  params: Promise<{
-    slug: string;
-  }>;
+interface Props {
+  params: Promise<{ slug: string }>;
 }
 
-const SearchPage = async ({ params }: SearchPageProps) => {
-  const { slug } = await params;
+function decode(slug: string) {
+  try {
+    return decodeURIComponent(slug);
+  } catch {
+    return slug;
+  }
+}
 
-  const results = await multiSearch(slug);
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  return {
+    title: `Search: ${decode((await params).slug)}`,
+    robots: { index: false },
+  };
+}
 
-  console.log(results)
+export default async function SearchPage({ params }: Props) {
+  const query = decode((await params).slug);
+  const titles = await search(query);
 
   return (
-    <div>
-      <h1 className="text-center text-5xl mt-10 font-semibold tracking-[1px]">
-        Search results for{" "}
-        <span className="text-primary">{`"${decodeURIComponent(slug)}"`}</span>
+    <div className="gutter pt-32 md:pt-40">
+      <h1 className="display unmask mb-10 text-6xl break-words md:text-8xl">
+        “{query}”
       </h1>
-
-      {results?.length === 0 && (
-        <p className="text-5xl font-medium text-center mt-40">
-          No results <span className="text-primary">found</span>
-        </p>
+      {titles.length ? (
+        <TitleGrid titles={titles} />
+      ) : (
+        <div className="py-10">
+          <p className="mb-6 max-w-[50ch] text-xl text-mute">
+            Nothing found. Check the spelling, or try the original title.
+          </p>
+          <Link href="/movies" className="btn btn-main">
+            Browse popular films
+          </Link>
+        </div>
       )}
-
-      <div
-        className="flex flex-wrap gap-5 justify-center items-center mt-20
-      "
-      >
-        {results.map((item: Movie | Series) =>
-          item.media_type === "movie" ? (
-            <MovieCard key={item.id} movie={item as Movie} />
-          ) : (
-            <SeriesCard key={item.id} series={item as Series} />
-          )
-        )}
-      </div>
     </div>
   );
-};
-
-export default SearchPage;
+}
