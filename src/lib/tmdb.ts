@@ -10,6 +10,7 @@ async function get(
   path: string,
   params: Record<string, string> = {},
   revalidate = 3600,
+  strict = false,
 ): Promise<any | null> {
   const query = new URLSearchParams({
     language: "en-US",
@@ -20,13 +21,13 @@ async function get(
     const res = await fetch(`${BASE_URL}${path}?${query}`, {
       next: { revalidate },
     });
-    if (!res.ok) {
-      if (res.status !== 404) console.error(`TMDB ${res.status} on ${path}`);
-      return null;
-    }
-    return await res.json();
-  } catch {
+    if (res.ok) return await res.json();
+    if (res.status === 404) return null;
+    throw new Error(`TMDB ${res.status}`);
+  } catch (error) {
     console.error(`TMDB request failed on ${path}`);
+    // A cached page must not turn a temporary TMDB failure into a saved 404.
+    if (strict) throw error;
     return null;
   }
 }
@@ -112,7 +113,7 @@ export async function getTitle(
   if (!/^\d+$/.test(id)) return null;
   const raw = await get(`/${kind}/${id}`, {
     append_to_response: "credits,videos,recommendations",
-  });
+  }, 86400, true);
   if (!raw) return null;
 
   const videos = (raw.videos?.results ?? []).filter(
@@ -156,7 +157,7 @@ export async function getPerson(id: string): Promise<PersonDetails | null> {
   if (!/^\d+$/.test(id)) return null;
   const raw = await get(`/person/${id}`, {
     append_to_response: "combined_credits",
-  });
+  }, 86400, true);
   if (!raw) return null;
 
   const seen = new Set<string>();

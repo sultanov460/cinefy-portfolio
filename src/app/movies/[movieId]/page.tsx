@@ -8,6 +8,10 @@ interface Props {
   params: Promise<{ movieId: string }>;
 }
 
+// Build each page on its first visit, then serve it from the cache for a day.
+export const revalidate = 86400;
+export const generateStaticParams = () => [];
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { movieId } = await params;
   const title = await getTitle("movie", movieId);
